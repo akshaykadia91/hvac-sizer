@@ -103,9 +103,9 @@ details.basis > summary::-webkit-details-marker { display: none; }
 .b-ico { width: 34px; height: 34px; border-radius: 9px; background: var(--acc-tint); color: var(--acc); display: grid; place-items: center; flex: none; }
 .b-txt { flex: 1; min-width: 0; }
 .b-txt b { display: block; font-size: 14.5px; }
-.b-txt span { display: block; font-size: 12.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.b-txt span { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; font-size: 12.5px; color: var(--muted); overflow: hidden; }
 .b-edit { font-size: 13px; font-weight: 600; color: var(--acc); flex: none; }
-details[open] .b-txt span { white-space: normal; }
+details[open] .b-txt span { -webkit-line-clamp: unset; }
 details[open] .b-edit::after { content: " \25B4"; }
 details:not([open]) .b-edit::after { content: " \25BE"; }
 .fields { border-top: 1px solid var(--line); padding: 4px 14px 14px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -124,7 +124,7 @@ select.wide { width: 100%; }
 .readout.err { background: var(--bad-bg); color: var(--bad); }
 .chk { display: flex; align-items: center; gap: 8px; font-weight: 500; cursor: pointer; }
 .chk input { width: 19px; height: 19px; accent-color: var(--acc); margin: 0; }
-.chips { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 2px; }
 .chips::-webkit-scrollbar { display: none; }
 .chip { flex: none; border: 1px solid var(--line); background: var(--sunken); border-radius: 10px; padding: 6px 11px; text-align: left; cursor: pointer; line-height: 1.2; }
 .chip b { display: block; font-size: 13.5px; }
@@ -153,7 +153,7 @@ select.wide { width: 100%; }
 .ans-sub { font-size: 13px; color: var(--muted); padding-bottom: 5px; }
 .ans-alt { margin-left: auto; text-align: right; }
 .ans-alt .ans-size { font-size: 28px; color: var(--ink); }
-.ruler { height: 8px; margin: 0 14px; background: repeating-linear-gradient(90deg, var(--line) 0 1.5px, transparent 1.5px 10%); background-size: 100% 100%; mask: linear-gradient(#000 0 0); }
+.ruler { height: 1px; margin: 0 14px; background: var(--line); }
 .ans-text { padding: 8px 14px 4px; font-size: 14px; }
 .gauges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; padding: 8px 14px 14px; }
 .gauge.span { grid-column: 1 / -1; }
@@ -505,7 +505,7 @@ nav.tabs button.on::before { content: ""; position: absolute; top: 0; left: 30%;
     <h3>How it is calculated</h3>
     <ul>
       <li>Friction: Darcy-Weisbach with the Colebrook friction factor and the pipe or duct roughness.</li>
-      <li>Water density, viscosity and specific heat at the mean of supply and return temperature. Air density from temperature and altitude.</li>
+      <li>Water density, viscosity and specific heat at the mean of supply and return temperature, from IAPWS-95 water property tables (0 to 100 °C). Air density from temperature and altitude.</li>
       <li>Chilled water flow per TR = 3.517 kW ÷ (density × specific heat × ΔT). Condenser water is multiplied by the heat rejection factor.</li>
       <li>Pipe bores: MS / GI Class C = IS 1239 Heavy, GI Class B = IS 1239 Medium, MS DN 200 and above = IS 3589, uPVC = Schedule 40.</li>
       <li>Rectangular ducts use the Huebscher equivalent diameter De = 1.30 (a·b)<sup>0.625</sup> ÷ (a+b)<sup>0.25</sup>.</li>
@@ -594,9 +594,14 @@ var MATS = (function () {
   for (i = 0; i < dnP.length; i++) pv.pipes.push(mkPipe(dnP[i], Math.round(odP[i] * 254) / 10, Math.round(tP[i] * 2540) / 100, "uPVC Sch 40"));
   return [ms, gb, gc, pv];
 })();
-function wRho(t) { return 1000 * (1 - (t + 288.9414) / (508929.2 * (t + 68.12963)) * (t - 3.9863) * (t - 3.9863)); }
-function wMu(t) { return 2.414e-5 * Math.pow(10, 247.8 / (t + 133.15)); }
-function wCp(t) { return 4.2174 - 3.720283e-3 * t + 1.412855e-4 * t * t - 2.654387e-6 * t * t * t + 2.093236e-8 * t * t * t * t; }
+/* water properties at 0–100 °C every 2.5 °C, from IAPWS-95 (CoolProp), linear interpolation */
+var W_RHO = [999.844,999.957,999.967,999.879,999.702,999.442,999.103,998.69,998.207,997.659,997.048,996.377,995.649,994.867,994.033,993.149,992.216,991.237,990.213,989.145,988.035,986.884,985.693,984.463,983.196,981.891,980.551,979.175,977.765,976.32,974.843,973.333,971.79,970.216,968.611,966.976,965.31,963.614,961.888,960.133,958.358];
+var W_MU = [1791.13,1645.9,1518.17,1405.63,1305.9,1217.07,1137.57,1066.1,1001.6,943.15,890.02,841.56,797.22,756.54,719.13,684.62,652.73,623.19,595.77,570.27,546.52,524.35,503.62,484.22,466.04,448.96,432.9,417.79,403.55,390.11,377.42,365.41,354.05,343.29,333.08,323.38,314.18,305.42,297.09,289.15,281.59]; // µPa·s
+var W_CP = [4.2194,4.2116,4.205,4.1996,4.1952,4.1915,4.1885,4.186,4.1841,4.1825,4.1813,4.1804,4.1798,4.1794,4.1793,4.1793,4.1794,4.1797,4.1801,4.1807,4.1813,4.1821,4.183,4.1839,4.185,4.1861,4.1873,4.1886,4.1901,4.1916,4.1932,4.1949,4.1968,4.1987,4.2007,4.2029,4.2052,4.2076,4.2102,4.2129,4.2156]; // kJ/kg·K
+function wTab(a, t) { var x = Math.min(100, Math.max(0, t)) / 2.5, i = Math.min(39, Math.floor(x)), f = x - i; return a[i] + (a[i + 1] - a[i]) * f; }
+function wRho(t) { return wTab(W_RHO, t); }
+function wMu(t) { return wTab(W_MU, t) * 1e-6; }
+function wCp(t) { return wTab(W_CP, t); }
 
 /* ======================= duct catalogue ======================= */
 var DMATS = [
@@ -823,7 +828,7 @@ function pipeCap(p, c) {
 }
 function pSI() { return S.G.pu === "SI"; }
 function pVel(ms) { return pSI() ? fmt(ms, 2) + " m/s" : fmt(ms / FPS, 2) + " fps"; }
-function pFric(pa) { return pSI() ? fmt(pa, 0) + " Pa/m" : fmt(pa / FT100, 2) + " ft/100 ft"; }
+function pFric(pa) { return pSI() ? fmt(pa, pa < 9.95 ? 1 : 0) + " Pa/m" : fmt(pa / FT100, 2) + " ft/100 ft"; }
 function pFlow(lps) { return pSI() ? fmt(lps, 2) + " L/s" : fmt(lps * LPS_GPM, 1) + " USgpm"; }
 function pLimits() {
   var a = [];
