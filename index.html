@@ -211,6 +211,17 @@ table.t { border-collapse: separate; border-spacing: 0; width: 100%; font-varian
 .tw.mx { max-height: 65vh; overflow: auto; }
 .legend { display: flex; gap: 8px; flex-wrap: wrap; }
 
+.us { display: inline-block; max-width: 100%; margin-top: 3px; min-height: 30px; padding: 3px 4px; border-radius: 7px; border: 1px solid color-mix(in srgb, currentColor 45%, transparent); background: transparent; color: inherit; font: 600 12.5px/1.2 var(--f-ui); letter-spacing: 0; text-transform: none; cursor: pointer; }
+.gauge .g-top { flex-wrap: wrap; }
+#p-list .row { grid-template-columns: minmax(0,.75fr) minmax(0,1.2fr) minmax(0,1.2fr) minmax(0,1.15fr); }
+@media (max-width: 480px) { .row b { font-size: 16px; letter-spacing: -.01em; } .gauge .g-val { font-size: 17px; } #p-list .row { gap: 6px; padding-inline: 10px; } }
+.us option { color: #12263A; background: #fff; }
+.us:focus-visible { outline: 2px solid currentColor; outline-offset: 1px; }
+.row.hd .us { display: block; color: var(--acc); background: var(--surface); }
+.ugrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.ugrid label { display: grid; gap: 4px; font-size: 13px; font-weight: 500; color: var(--muted); }
+.ugrid .sel { width: 100%; }
+
 /* key / value list */
 dl.kv { margin: 0; display: grid; }
 dl.kv div { display: flex; justify-content: space-between; gap: 12px; padding: 9px 14px; border-top: 1px solid var(--line); }
@@ -332,11 +343,16 @@ nav.tabs button.on::before { content: ""; position: absolute; top: 0; left: 30%;
         <div class="grp-h">Design limits</div>
         <div class="chips" id="p-presets"></div>
         <div class="f"><label class="chk"><input type="checkbox" id="p-useF" data-key="P.useF">Max friction</label>
-          <div class="ctl"><input class="in" id="p-f" data-key="P.f" inputmode="decimal" aria-label="Max friction"><select class="sel" id="p-fu" data-key="P.fu" data-num aria-label="Friction unit"><option value="0">ft wc/100 ft</option><option value="1">Pa/m</option><option value="2">mm wc/m</option><option value="3">m wc/100 m</option></select></div></div>
+          <div class="ctl"><input class="in" id="p-f" data-key="P.f" inputmode="decimal" aria-label="Max friction"><select class="sel" id="p-fu" data-key="P.fu" data-num aria-label="Friction unit"><option value="0">ft wc/100 ft</option><option value="1">Pa/m</option><option value="2">mm wc/m</option><option value="3">m wc/100 m</option><option value="4">kPa/100 m</option></select></div></div>
         <div class="f"><label class="chk"><input type="checkbox" id="p-useV" data-key="P.useV">Max velocity</label>
-          <div class="ctl"><input class="in" id="p-v" data-key="P.v" inputmode="decimal" aria-label="Max velocity"><div class="seg sm" style="width:110px" data-key="P.vu" data-opts="0:m/s|1:fps"></div></div></div>
+          <div class="ctl"><input class="in" id="p-v" data-key="P.v" inputmode="decimal" aria-label="Max velocity"><div class="seg sm" style="width:150px" data-key="P.vu" data-opts="0:m/s|1:fps|2:fpm"></div></div></div>
         <div class="note">Each pipe size is loaded until it reaches whichever limit comes first.</div>
         <div class="note" id="p-props"></div>
+      </div>
+      <div class="grp">
+        <div class="grp-h">Result units</div>
+        <div class="ugrid" id="p-ugrid"></div>
+        <div class="note">You can also change these in the table headings. SI / IP at the top sets them all. Friction in ft, in, mm or m means water column.</div>
       </div>
     </div>
   </details>
@@ -346,7 +362,7 @@ nav.tabs button.on::before { content: ""; position: absolute; top: 0; left: 30%;
     <div class="card">
       <div class="ask">
         <label for="p-load">Cooling load or water flow</label>
-        <div class="bigin"><input id="p-load" data-key="P.load" inputmode="decimal"><select class="sel" id="p-lu" data-key="P.lu" data-num aria-label="Load unit"><option value="0">TR</option><option value="1">kW</option><option value="2">USgpm</option><option value="3">L/s</option><option value="4">m³/h</option></select></div>
+        <div class="bigin"><input id="p-load" data-key="P.load" inputmode="decimal"><select class="sel" id="p-lu" data-key="P.lu" data-num aria-label="Load unit"><option value="0">TR</option><option value="1">kW</option><option value="2">USgpm</option><option value="3">L/s</option><option value="4">m³/h</option><option value="5">L/min</option><option value="6">Btu/h</option><option value="7">kcal/h</option></select></div>
         <div class="equiv" id="p-equiv"></div>
       </div>
       <div class="answer" id="p-answer"></div>
@@ -404,6 +420,11 @@ nav.tabs button.on::before { content: ""; position: absolute; top: 0; left: 30%;
         <div class="f"><label class="chk"><input type="checkbox" id="d-useH" data-key="D.useH">Max duct height</label><div class="ctl"><input class="in" id="d-h" data-key="D.h" inputmode="decimal" aria-label="Max duct height"><span class="note du">mm</span></div></div>
         <div class="note">Tick max height when ceiling space limits the duct depth.</div>
       </div>
+      <div class="grp">
+        <div class="grp-h">Result units</div>
+        <div class="ugrid" id="d-ugrid"></div>
+        <div class="note">You can also change these in the table headings. SI / IP at the top sets them all. Friction in ft, in, mm or m means water column.</div>
+      </div>
     </div>
   </details>
 
@@ -412,7 +433,7 @@ nav.tabs button.on::before { content: ""; position: absolute; top: 0; left: 30%;
     <div class="card">
       <div class="ask">
         <label for="d-q">Airflow</label>
-        <div class="bigin"><input id="d-q" data-key="D.q" inputmode="decimal"><select class="sel" id="d-qu" data-key="D.qu" data-num aria-label="Airflow unit"><option value="0">CFM</option><option value="1">L/s</option><option value="2">m³/h</option><option value="3">m³/s</option><option value="4">TR</option></select></div>
+        <div class="bigin"><input id="d-q" data-key="D.q" inputmode="decimal"><select class="sel" id="d-qu" data-key="D.qu" data-num aria-label="Airflow unit"><option value="0">CFM</option><option value="1">L/s</option><option value="2">m³/h</option><option value="3">m³/s</option><option value="4">TR</option><option value="5">kW</option></select></div>
         <div class="equiv" id="d-equiv"></div>
       </div>
       <div class="answer" id="d-answer"></div>
@@ -431,7 +452,7 @@ nav.tabs button.on::before { content: ""; position: absolute; top: 0; left: 30%;
   <!-- rectangular chart -->
   <div id="dv-chart" class="mod" hidden>
     <div class="tools"><span class="note">Max airflow for each width × height. Rows = height, columns = width.</span>
-      <div class="ctl"><select class="sel" id="d-chu" data-key="D.chu" data-num aria-label="Chart unit"><option value="0">CFM</option><option value="1">L/s</option><option value="2">m³/h</option><option value="3">TR</option></select><button class="btn" data-copy="d-ctable">Copy</button></div></div>
+      <div class="ctl"><select class="sel" id="d-chu" data-key="D.chu" data-num aria-label="Chart unit"><option value="0">CFM</option><option value="1">L/s</option><option value="2">m³/h</option><option value="3">TR</option><option value="4">m³/s</option><option value="5">kW</option></select><button class="btn" data-copy="d-ctable">Copy</button></div></div>
     <div class="legend"><span class="pill v">Velocity limited</span><span class="pill no">Above max aspect ratio</span></div>
     <div class="tw mx"><table class="t mx" id="d-ctable"></table></div>
   </div>
@@ -488,7 +509,7 @@ nav.tabs button.on::before { content: ""; position: absolute; top: 0; left: 30%;
     <p><span class="sw" style="background:var(--good)"></span>Green: comfortably inside the limit.<br>
        <span class="sw" style="background:var(--warn)"></span>Orange: above 85 % of the limit, little spare capacity.<br>
        <span class="sw" style="background:var(--bad)"></span>Red: over the limit, the size is too small.</p>
-    <p>The <b>SI / IP</b> switch at the top changes the result units. Each input keeps its own unit and converts when you change it.</p>
+    <p>The <b>SI / IP</b> switch at the top sets all result units at once. To mix units, for example TR with m³/h and Pa/m, pick a unit in any table heading or under <b>Result units</b> in Design basis. Your choice is remembered and applies to every result in that module.</p>
   </div>
   <div class="card">
     <h3>Typical design values</h3>
@@ -564,7 +585,8 @@ function velAtGrad(g, d, rho, mu, rough) {
 /* ======================= constants ======================= */
 var TRKW = 3.516853, LPS_GPM = 15.850323, FPS = 0.3048, FT100 = 98.0665;
 var CFM = 0.000471947443, FPM = 0.00508, INWC = 8.17222;
-var P_FTOPA = [98.0665, 1, 9.80665, 98.0665], P_FU = ["ft wc/100 ft", "Pa/m", "mm wc/m", "m wc/100 m"];
+var P_FTOPA = [98.0665, 1, 9.80665, 98.0665, 10], P_FU = ["ft wc/100 ft", "Pa/m", "mm wc/m", "m wc/100 m", "kPa/100 m"];
+var P_VTOMS = [1, FPS, FPM], P_VU = ["m/s", "fps", "fpm"];
 var D_FTOPA = [INWC, 1, 9.80665], D_FU = ["in wc/100 ft", "Pa/m", "mm wc/m"];
 var D_VTOMS = [FPM, 1], D_VU = ["fpm", "m/s"];
 var P_PRESETS = [["Standard", 4, 2.4], ["Quiet areas", 2.5, 1.5], ["Economical", 5, 3.0], ["uPVC pipe", 4, 1.5]];   // ft/100ft, m/s
@@ -620,9 +642,58 @@ function De(a, b) { return 1.30 * Math.pow(a * b, 0.625) / Math.pow(a + b, 0.25)
 function AR(w, h) { return Math.max(w, h) / Math.min(w, h); }
 function gauge(side) { return side <= 750 ? "24 G (0.63 mm)" : side <= 1500 ? "22 G (0.80 mm)" : side <= 2250 ? "20 G (1.00 mm)" : "18 G (1.25 mm)"; }
 
+/* ======================= result units =======================
+   Every result is calculated in one base unit and only converted for display.
+   Each entry: [label, multiply the base value by, decimals] */
+var U_LOAD = [["TR", 1, 1], ["kW", TRKW, 1], ["Btu/h", TRKW * 3412.142, 0], ["MBH", TRKW * 3.412142, 1], ["kcal/h", TRKW * 859.845, 0]];   // base TR
+var U_WATER = [["L/s", 1, 2], ["m³/h", 3.6, 1], ["USgpm", LPS_GPM, 1], ["L/min", 60, 0]];                                              // base L/s
+var U_AIR = [["CFM", 1 / CFM, 0], ["L/s", 1000, 0], ["m³/h", 3600, 0], ["m³/s", 1, 3]];                                              // base m³/s
+var U_VEL = [["m/s", 1, 2], ["fpm", 1 / FPM, 0], ["fps", 1 / FPS, 2]];                                                              // base m/s
+var UN = {
+  pload: U_LOAD, pflow: U_WATER, pflow2: U_WATER, pvel: U_VEL,
+  pfric: [["Pa/m", 1, 0], ["ft/100 ft", 1 / FT100, 2], ["mm/m", 1 / 9.80665, 1], ["m/100 m", 1 / 98.0665, 2], ["kPa/100 m", 0.1, 1]],
+  pbore: [["mm", 1, 1], ["in", 1 / 25.4, 2]],
+  dload: U_LOAD, dflow: U_AIR, dflow2: U_AIR, dvel: U_VEL,
+  dfric: [["Pa/m", 1, 2], ["in/100 ft", 1 / INWC, 3], ["mm/m", 1 / 9.80665, 3]],
+  dsheet: [["m²/m", 1, 2], ["ft²/ft", 1 / 0.3048, 2]]
+};
+var U_SET = {
+  P: { SI: { pload: 0, pflow: 0, pflow2: 1, pvel: 0, pfric: 0, pbore: 0 }, IP: { pload: 0, pflow: 2, pflow2: 0, pvel: 2, pfric: 1, pbore: 1 } },
+  D: { SI: { dload: 0, dflow: 1, dflow2: 2, dvel: 0, dfric: 0, dsheet: 0 }, IP: { dload: 0, dflow: 0, dflow2: 1, dvel: 1, dfric: 1, dsheet: 0 } }
+};
+var U_NAME = { pload: "Cooling load", pflow: "Water flow", pflow2: "Water flow, 2nd column", pvel: "Velocity", pfric: "Friction", pbore: "Pipe bore",
+  dload: "Cooling load", dflow: "Airflow", dflow2: "Airflow, 2nd column", dvel: "Velocity", dfric: "Friction", dsheet: "Sheet area per run" };
+function ul(k) { return UN[k][S.U[k]][0]; }
+function uv(k, x) {
+  var u = UN[k][S.U[k]], y = x * u[1], d = u[2];
+  if (k === "pload" && u[0] === "TR" && y < 10) d = 2;
+  if (k === "pfric" && u[0] === "Pa/m" && y < 9.95) d = 1;
+  return fmt(y, d);
+}
+function us(k, x) { return uv(k, x) + " " + ul(k); }
+function usel(k, cls) {
+  return '<select class="' + (cls || "us") + '" data-un="' + k + '" aria-label="' + U_NAME[k] + ' unit">' + UN[k].map(function (u, i) { return '<option value="' + i + '"' + (i === S.U[k] ? " selected" : "") + ">" + u[0] + "</option>"; }).join("") + "</select>";
+}
+/* table heading with its own unit selector; data-t is the plain text used by Copy table */
+function uth(label, k) { return '<th data-t="' + label + " " + ul(k) + '">' + label + "<br>" + usel(k) + "</th>"; }
+function dimSel() { return '<select class="us" data-un="dim" aria-label="Duct size unit"><option value="mm"' + (dMetric() ? " selected" : "") + '>mm</option><option value="in"' + (dMetric() ? "" : " selected") + ">in</option></select>"; }
+function unitSys(g) {
+  function same(t) { for (var k in U_SET[g][t]) if (S.U[k] !== U_SET[g][t][k]) return false; return true; }
+  return same("SI") ? "SI" : same("IP") ? "IP" : "";
+}
+function setUnitSys(g, t) { for (var k in U_SET[g][t]) S.U[k] = U_SET[g][t][k]; }
+document.addEventListener("change", function (e) {
+  var el = e.target.closest("select[data-un]"); if (!el) return;
+  var k = el.getAttribute("data-un"), box = el.closest("[id]:not(select)"), all = box ? box.querySelectorAll('[data-un="' + k + '"]') : [], n = Array.prototype.indexOf.call(all, el);
+  if (k === "dim") setVal("D.dim", el.value);
+  else { S.U[k] = Number(el.value); save(); sync(); render(); }
+  var again = box && box.querySelectorAll('[data-un="' + k + '"]')[Math.max(0, n)]; if (again) again.focus();
+});
+
 /* ======================= state ======================= */
 var DEF = {
   G: { mod: "pipe", pu: "SI", du: "IP" },
+  U: { pload: 0, pflow: 0, pflow2: 1, pvel: 0, pfric: 0, pbore: 0, dload: 0, dflow: 0, dflow2: 1, dvel: 1, dfric: 1, dsheet: 0 },
   P: { view: "size", sys: "chw", mat: 0, rough: "0.046", tu: "C", ts: "7", tr: "12", hrf: "1.25", useF: true, f: "4", fu: 0, useV: true, v: "2.4", vu: 0, preset: 0, load: "100", lu: 0 },
   D: { view: "size", mat: 0, rough: "0.09", t: "20", tu: "C", alt: "0", au: "m", cpt: "400", useF: true, f: "0.08", fu: 0, useV: true, v: "1500", vu: 0, preset: 0,
        dim: "mm", step: "50", ar: "4", useH: false, h: "300", q: "2000", qu: 0, chu: 0, cvw: "600", cvh: "300", cvq: "2000", cvqu: 0, cvd: "450", cvh2: "300" }
@@ -631,7 +702,11 @@ var KEY = "hvacsizer.akshay.v1";
 var S = JSON.parse(JSON.stringify(DEF));
 try {
   var saved = JSON.parse(localStorage.getItem(KEY) || "null");
-  if (saved) ["G", "P", "D"].forEach(function (g) { for (var k in saved[g] || {}) if (k in S[g]) S[g][k] = saved[g][k]; });
+  if (saved) {
+    ["G", "P", "D"].forEach(function (g) { for (var k in saved[g] || {}) if (k in S[g]) S[g][k] = saved[g][k]; });
+    if (saved.U) { for (var k in saved.U) if (UN[k] && UN[k][saved.U[k]]) S.U[k] = saved.U[k]; }
+    else { setUnitSys("P", S.G.pu === "IP" ? "IP" : "SI"); setUnitSys("D", S.G.du === "SI" ? "SI" : "IP"); }
+  }
 } catch (e) { }
 function save() { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { } }
 function modFromHash() { var h = (location.hash || "").slice(1); if (["pipe", "duct", "psy", "help"].indexOf(h) < 0) return false; S.G.mod = h; history.replaceState(null, "", location.pathname + location.search); return true; }
@@ -654,7 +729,7 @@ function convField(g, k, f, d) { var v = num(S[g][k]); if (isFinite(v)) S[g][k] 
 var HOOK = {
   "P.tu": function (o, n) { if (o === n) return; var f = n === "F" ? function (v) { return v * 1.8 + 32; } : function (v) { return (v - 32) / 1.8; }; convField("P", "ts", f, 2); convField("P", "tr", f, 2); },
   "P.fu": function (o, n) { convField("P", "f", function (v) { return v * P_FTOPA[o] / P_FTOPA[n]; }, 3); },
-  "P.vu": function (o, n) { if (o == n) return; convField("P", "v", function (v) { return n == 1 ? v / FPS : v * FPS; }, 2); },
+  "P.vu": function (o, n) { if (o == n) return; convField("P", "v", function (v) { return v * P_VTOMS[o] / P_VTOMS[n]; }, n == 2 ? 0 : 2); },
   "P.sys": function (o, n) {
     if (o === n) return;
     var ts = n === "chw" ? 7 : 32, tr = n === "chw" ? 12 : 37;
@@ -673,7 +748,7 @@ var HOOK = {
     if (o === n) return;
     S.D.step = n === "mm" ? "50" : "2";
     ["h", "cvw", "cvh", "cvd", "cvh2"].forEach(function (k) {
-      convField("D", k, function (v) { return n === "mm" ? Math.round(v * 25.4 / 50) * 50 : Math.round(v / 25.4); }, 0);
+      convField("D", k, function (v) { return n === "mm" ? Math.round(v * 25.4 / 25) * 25 : Math.round(v / 25.4); }, 0);
     });
   },
   "D.f": function () { S.D.preset = -1; }, "D.v": function () { S.D.preset = -1; },
@@ -737,7 +812,8 @@ function sync() {
   $("brand-t").textContent = mod === "duct" ? "Duct Sizer" : mod === "pipe" ? "Pipe Sizer" : mod === "psy" ? "Psychrometrics" : "Help";
   $("units").style.visibility = mod === "help" || mod === "psy" ? "hidden" : "visible";
   fitPsy();
-  var u = mod === "duct" ? S.G.du : S.G.pu;
+  var u = unitSys(mod === "duct" ? "D" : "P");
+  $("p-ugrid").innerHTML = ugrid(U_SET.P.SI); $("d-ugrid").innerHTML = ugrid(U_SET.D.SI);
   document.querySelectorAll("#units button").forEach(function (b) { b.classList.toggle("on", b.getAttribute("data-u") === u); });
   $("pv-size").hidden = S.P.view !== "size"; $("pv-cap").hidden = S.P.view !== "cap";
   ["size", "round", "chart", "conv"].forEach(function (v) { $("dv-" + v).hidden = S.D.view !== v; });
@@ -745,6 +821,7 @@ function sync() {
   $("p-hrfrow").hidden = S.P.sys !== "cdw"; $("p-hrfnote").hidden = S.P.sys !== "cdw";
   renderPresets();
 }
+function ugrid(o) { return Object.keys(o).map(function (k) { return "<label>" + U_NAME[k] + usel(k, "sel") + "</label>"; }).join(""); }
 function renderPresets() {
   $("p-presets").innerHTML = P_PRESETS.map(function (p, i) {
     return '<button type="button" class="chip' + (S.P.preset === i ? " on" : "") + '" data-pp="' + i + '"><b>' + p[0] + "</b><small>" + p[1] + " ft · " + p[2] + " m/s</small></button>";
@@ -759,7 +836,7 @@ document.addEventListener("click", function (e) {
     var i = Number(b.getAttribute("data-pp")), p = P_PRESETS[i];
     S.P.useF = true; S.P.useV = true; S.P.preset = i;
     S.P.f = trim(p[1] * 98.0665 / P_FTOPA[S.P.fu], 3);
-    S.P.v = trim(S.P.vu == 0 ? p[2] : p[2] / FPS, 2);
+    S.P.v = trim(p[2] / P_VTOMS[S.P.vu], S.P.vu == 2 ? 0 : 2);
     if (i === 3) { S.P.mat = 3; S.P.rough = String(MATS[3].rough); }
     save(); sync(); render(); return;
   }
@@ -774,7 +851,7 @@ document.addEventListener("click", function (e) {
   b = e.target.closest("nav.tabs button");
   if (b) { S.G.mod = b.getAttribute("data-mod"); save(); sync(); render(); window.scrollTo(0, 0); return; }
   b = e.target.closest("#units button");
-  if (b) { if (S.G.mod === "duct") S.G.du = b.getAttribute("data-u"); else S.G.pu = b.getAttribute("data-u"); save(); sync(); render(); return; }
+  if (b) { var t = b.getAttribute("data-u"); if (S.G.mod === "duct") { S.G.du = t; setUnitSys("D", t); } else { S.G.pu = t; setUnitSys("P", t); } save(); sync(); render(); return; }
   b = e.target.closest("[data-copy]");
   if (b) { copyTable($(b.getAttribute("data-copy"))); return; }
   if (e.target.closest("#reset")) {
@@ -788,7 +865,7 @@ document.addEventListener("click", function (e) {
 
 function toast(msg) { var t = $("toast"); t.textContent = msg; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(function () { t.classList.remove("show"); }, 1800); }
 function copyTable(tbl) {
-  var text = Array.prototype.map.call(tbl.rows, function (r) { return Array.prototype.map.call(r.cells, function (c) { return c.innerText.replace(/\s+/g, " ").trim(); }).join("\t"); }).join("\n");
+  var text = Array.prototype.map.call(tbl.rows, function (r) { return Array.prototype.map.call(r.cells, function (c) { return (c.getAttribute("data-t") || c.innerText).replace(/\s+/g, " ").trim(); }).join("\t"); }).join("\n");
   function fallback() {
     var ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select();
     var ok = false; try { ok = document.execCommand("copy"); } catch (e) { }
@@ -815,7 +892,7 @@ function pipeCtx() {
   c.useF = s.useF; c.useV = s.useV;
   if (!c.useF && !c.useV) return { err: "Tick at least one design limit: max friction or max velocity." };
   if (c.useF) { var f = num(s.f); if (!(f > 0)) return { err: "Enter a valid max friction." }; c.fl = f * P_FTOPA[s.fu]; }
-  if (c.useV) { var v = num(s.v); if (!(v > 0)) return { err: "Enter a valid max velocity." }; c.vl = s.vu == 0 ? v : v * FPS; }
+  if (c.useV) { var v = num(s.v); if (!(v > 0)) return { err: "Enter a valid max velocity." }; c.vl = v * P_VTOMS[s.vu]; }
   c.lpt = TRKW * c.hrf / (c.cp * c.dt) / c.rho * 1000;
   return c;
 }
@@ -826,14 +903,14 @@ function pipeCap(p, c) {
   var lps = v * p.area * 1000;
   return { p: p, v: v, lps: lps, tr: lps / c.lpt, g: gradV(v, p.idm, c.rho, c.mu, c.rough), gov: gov };
 }
-function pSI() { return S.G.pu === "SI"; }
-function pVel(ms) { return pSI() ? fmt(ms, 2) + " m/s" : fmt(ms / FPS, 2) + " fps"; }
-function pFric(pa) { return pSI() ? fmt(pa, pa < 9.95 ? 1 : 0) + " Pa/m" : fmt(pa / FT100, 2) + " ft/100 ft"; }
-function pFlow(lps) { return pSI() ? fmt(lps, 2) + " L/s" : fmt(lps * LPS_GPM, 1) + " USgpm"; }
+function pVel(ms) { return us("pvel", ms); }
+function pFric(pa) { return us("pfric", pa); }
+function pFlow(lps) { return us("pflow", lps); }
+function pLoad(tr) { return us("pload", tr); }
 function pLimits() {
   var a = [];
   if (S.P.useF) a.push("≤ " + S.P.f + " " + P_FU[S.P.fu]);
-  if (S.P.useV) a.push("≤ " + S.P.v + " " + (S.P.vu == 0 ? "m/s" : "fps"));
+  if (S.P.useV) a.push("≤ " + S.P.v + " " + P_VU[S.P.vu]);
   return a.join(" · ");
 }
 function gaugeHTML(label, val, fr, lim) {
@@ -860,12 +937,10 @@ function renderPipe() {
   var caps = m.pipes.map(function (p) { return pipeCap(p, c); });
 
   if (s.view === "cap") {
-    var si = pSI();
-    var h = "<thead><tr><th>Size</th><th>DN</th><th>Bore mm</th><th>Max TR</th>" + (si ? "<th>Max L/s</th><th>Max m³/h</th><th>Velocity m/s</th><th>Friction Pa/m</th>" : "<th>Max USgpm</th><th>Velocity fps</th><th>Friction ft/100 ft</th>") + "<th>Limited by</th></tr></thead><tbody>";
+    var h = "<thead><tr><th>Size</th><th>DN</th>" + uth("Bore", "pbore") + uth("Max load", "pload") + uth("Max flow", "pflow") + uth("Max flow", "pflow2") + uth("Velocity", "pvel") + uth("Friction", "pfric") + "<th>Limited by</th></tr></thead><tbody>";
     caps.forEach(function (k) {
-      h += "<tr><td>" + k.p.label + "</td><td>" + k.p.dn + "</td><td>" + fmt(k.p.idmm, 1) + '</td><td class="hi">' + fmt(k.tr, k.tr < 10 ? 2 : 1) + "</td>" +
-        (si ? "<td>" + fmt(k.lps, 2) + "</td><td>" + fmt(k.lps * 3.6, 1) + "</td><td>" + fmt(k.v, 2) + "</td><td>" + fmt(k.g, 0) + "</td>"
-            : "<td>" + fmt(k.lps * LPS_GPM, 1) + "</td><td>" + fmt(k.v / FPS, 2) + "</td><td>" + fmt(k.g / FT100, 2) + "</td>") +
+      h += "<tr><td>" + k.p.label + "</td><td>" + k.p.dn + "</td><td>" + uv("pbore", k.p.idmm) + '</td><td class="hi">' + uv("pload", k.tr) + "</td><td>" +
+        uv("pflow", k.lps) + "</td><td>" + uv("pflow2", k.lps) + "</td><td>" + uv("pvel", k.v) + "</td><td>" + uv("pfric", k.g) + "</td>" +
         '<td><span class="pill ' + (k.gov === "Friction" ? "f" : "v") + '">' + k.gov + "</span></td></tr>";
     });
     $("p-table").innerHTML = h + "</tbody>";
@@ -878,7 +953,7 @@ function renderPipe() {
   if (!(val > 0)) {
     $("p-equiv").textContent = ""; $("p-answer").innerHTML = '<div class="ans-text" style="padding:14px">Type the cooling load or water flow above.</div>'; $("p-list").innerHTML = ""; return;
   }
-  var lps = [val * c.lpt, val / TRKW * c.lpt, val / LPS_GPM, val, val / 3.6][s.lu];
+  var lps = [val * c.lpt, val / TRKW * c.lpt, val / LPS_GPM, val, val / 3.6, val / 60, val / U_LOAD[2][1] * c.lpt, val / U_LOAD[4][1] * c.lpt][s.lu];
   var tr = lps / c.lpt;
   $("p-equiv").textContent = "= " + fmt(tr, 1) + " TR · " + fmt(tr * TRKW, 1) + " kW · " + fmt(lps, 2) + " L/s · " + fmt(lps * 3.6, 1) + " m³/h · " + fmt(lps * LPS_GPM, 1) + " USgpm";
   var sel = -1;
@@ -887,29 +962,29 @@ function renderPipe() {
   if (sel < 0) {
     var big = caps[caps.length - 1], n = Math.ceil(lps / big.lps);
     html = '<div class="ans-head bad"><div><div class="ans-k">No single pipe</div><div class="ans-size">Too large</div></div></div><div class="ruler"></div>' +
-      '<p class="ans-text">The largest ' + m.short + " pipe (" + big.p.label + ") carries " + fmt(big.tr, 0) + " TR within your limits. Use " + n + " × " + big.p.label + " in parallel, relax the limits, or choose another material.</p>";
+      '<p class="ans-text">The largest ' + m.short + " pipe (" + big.p.label + ") carries " + pLoad(big.tr) + " within your limits. Use " + n + " × " + big.p.label + " in parallel, relax the limits, or choose another material.</p>";
   } else {
     var k = caps[sel], p = k.p, v = lps / 1000 / p.area, g = gradV(v, p.idm, c.rho, c.mu, c.rough), used = lps / k.lps;
     var fv = c.useV ? v / c.vl : -1, ff = c.useF ? g / c.fl : -1;
-    html = '<div class="ans-head ok"><div><div class="ans-k">Use</div><div class="ans-size">' + p.label + '</div></div><div class="ans-sub">DN ' + p.dn + " · bore " + fmt(p.idmm, 1) + " mm<br>" + m.short + "</div></div>" +
-      '<div class="ruler"></div><p class="ans-text">Carries ' + fmt(tr, 1) + " TR (" + pFlow(lps) + ") at " + pVel(v) + " and " + pFric(g) + ".";
-    if (sel > 0) html += " " + caps[sel - 1].p.label + " is too small: max " + fmt(caps[sel - 1].tr, 1) + " TR.";
+    html = '<div class="ans-head ok"><div><div class="ans-k">Use</div><div class="ans-size">' + p.label + '</div></div><div class="ans-sub">DN ' + p.dn + " · bore " + us("pbore", p.idmm) + "<br>" + m.short + "</div></div>" +
+      '<div class="ruler"></div><p class="ans-text">Carries ' + pLoad(tr) + " (" + pFlow(lps) + ") at " + pVel(v) + " and " + pFric(g) + ".";
+    if (sel > 0) html += " " + caps[sel - 1].p.label + " is too small: max " + pLoad(caps[sel - 1].tr) + ".";
     html += "</p><div class=\"gauges\">" +
       gaugeHTML("Velocity", pVel(v), fv, c.useV ? pVel(c.vl) : "") +
       gaugeHTML("Friction", pFric(g), ff, c.useF ? pFric(c.fl) : "") +
-      gaugeHTML("Pipe loading", fmt(used * 100, 0) + " %", used, "max " + fmt(k.tr, 1) + " TR").replace('class="gauge ', 'class="gauge span ') + "</div>";
+      gaugeHTML("Pipe loading", fmt(used * 100, 0) + " %", used, "max " + pLoad(k.tr)).replace('class="gauge ', 'class="gauge span ') + "</div>";
   }
   $("p-answer").innerHTML = html;
 
-  var L = '<div class="row hd"><span>Size</span><span>Max TR</span><span>' + (pSI() ? "m/s · Pa/m" : "fps · ft/100") + "</span><span>Loading</span></div>";
+  var L = '<div class="row hd"><span>Size</span><span>Max load' + usel("pload") + "</span><span>Velocity, friction" + usel("pvel") + usel("pfric") + "</span><span>Loading</span></div>";
   var from = sel < 0 ? Math.max(0, caps.length - 3) : Math.max(0, sel - 2);
   caps.forEach(function (k, i) {
     if (i < from) return;
     var v = lps / 1000 / k.p.area, g = gradV(v, k.p.idm, c.rho, c.mu, c.rough), u = lps / k.lps;
     var cls = i === sel ? "sel" : u > 1 + 1e-9 ? "small" : "";
     var st = i === sel ? "Selected" : u > 1 + 1e-9 ? "Too small" : "Larger";
-    L += '<div class="row ' + cls + '"><div class="r-size"><b>' + k.p.label + "</b><small>DN " + k.p.dn + '</small></div><div><b>' + fmt(k.tr, k.tr < 10 ? 2 : 1) + "</b><small>" + k.gov.toLowerCase() + "</small></div>" +
-      "<div><b>" + (pSI() ? fmt(v, 2) : fmt(v / FPS, 2)) + "</b><small>" + (pSI() ? fmt(g, 0) + " Pa/m" : fmt(g / FT100, 2) + " ft/100 ft") + "</small></div>" +
+    L += '<div class="row ' + cls + '"><div class="r-size"><b>' + k.p.label + "</b><small>DN " + k.p.dn + '</small></div><div><b>' + uv("pload", k.tr) + "</b><small>" + k.gov.toLowerCase() + "</small></div>" +
+      "<div><b>" + uv("pvel", v) + "</b><small>" + uv("pfric", g) + "</small></div>" +
       '<div><div class="mini ' + frCls(u) + '"><i style="width:' + (Math.min(u, 1) * 100).toFixed(1) + '%"></i></div><small>' + fmt(u * 100, 0) + " % · " + st + "</small></div></div>";
   });
   $("p-list").innerHTML = L;
@@ -923,10 +998,9 @@ function dim(mm) {
   var i = mm / 25.4; return fmt(i, Math.abs(i - Math.round(i)) < 0.05 ? 0 : 1);
 }
 function dimU() { return dMetric() ? "mm" : "in"; }
-function dSI() { return S.G.du === "SI"; }
-function dFlow(q) { return dSI() ? fmt(q * 1000, 0) + " L/s" : fmt(q / CFM, 0) + " CFM"; }
-function dVel(ms) { return dSI() ? fmt(ms, 2) + " m/s" : fmt(ms / FPM, 0) + " fpm"; }
-function dFric(pa) { return dSI() ? fmt(pa, 2) + " Pa/m" : fmt(pa / INWC, 3) + " in/100 ft"; }
+function dFlow(q) { return us("dflow", q); }
+function dVel(ms) { return us("dvel", ms); }
+function dFric(pa) { return us("dfric", pa); }
 function dLimits() {
   var a = [];
   if (S.D.useF) a.push("≤ " + S.D.f + " " + D_FU[S.D.fu]);
@@ -1004,7 +1078,7 @@ function roundStd(mm) {
 }
 function parseQ(text, u, c) {
   var v = num(text); if (!(v > 0)) return -1;
-  return [v * CFM, v / 1000, v / 3600, v, v * c.cpt * CFM][u];
+  return [v * CFM, v / 1000, v / 3600, v, v * c.cpt * CFM, v / TRKW * c.cpt * CFM][u];
 }
 function renderDuct() {
   var s = S.D, c = ductCtx(), m = DMATS[s.mat] || DMATS[0];
@@ -1055,7 +1129,7 @@ function renderDuctSize(c, m) {
       '<div class="gauges">' + gaugeHTML("Velocity", dVel(v), fv, c.useV ? dVel(c.vl) : "") + gaugeHTML("Friction", dFric(g), ff, c.useF ? dFric(c.fl) : "") + "</div>";
   }
   $("d-answer").innerHTML = html;
-  var L = '<div class="row hd"><span>W × H ' + dimU() + "</span><span>Aspect</span><span>" + (dSI() ? "m/s · Pa/m" : "fpm · in/100") + "</span><span>Result</span></div>";
+  var L = '<div class="row hd"><span>W × H' + dimSel() + "</span><span>Aspect</span><span>Velocity, friction" + usel("dvel") + usel("dfric") + "</span><span>Result, sheet" + usel("dsheet") + "</span></div>";
   rows.forEach(function (r, i) {
     var v = q / (r.w * r.h / 1e6), g = gradQ(q, De(r.w, r.h) / 1000, c), st, pc;
     if (i === best) { st = "Best"; pc = "ok"; }
@@ -1064,36 +1138,34 @@ function renderDuctSize(c, m) {
     else { st = "OK"; pc = "v"; }
     L += '<div class="row ' + (i === best ? "sel" : r.ok ? "" : "small") + '"><div class="r-size"><b>' + dim(r.w) + "×" + dim(r.h) + "</b><small>Ø " + dim(De(r.w, r.h)) + " eq.</small></div>" +
       "<div><b>" + fmt(r.ar, 1) + "</b><small>" + (m.gi ? gauge(Math.max(r.w, r.h)).split(" (")[0] : ": 1") + "</small></div>" +
-      "<div><b>" + (dSI() ? fmt(v, 2) : fmt(v / FPM, 0)) + "</b><small>" + (dSI() ? fmt(g, 2) + " Pa/m" : fmt(g / INWC, 3) + " in") + "</small></div>" +
-      '<div><span class="pill ' + pc + '">' + st + "</span><small>" + fmt(2 * (r.w + r.h) / 1000, 2) + " m² sheet/m</small></div></div>";
+      "<div><b>" + uv("dvel", v) + "</b><small>" + uv("dfric", g) + "</small></div>" +
+      '<div><span class="pill ' + pc + '">' + st + "</span><small>" + uv("dsheet", 2 * (r.w + r.h) / 1000) + "</small></div></div>";
   });
   $("d-list").innerHTML = rows.length ? L : '<div class="row"><small>No rectangular sizes up to ' + dim(hMax) + " " + dimU() + " high carry this airflow.</small></div>";
 }
 function renderRound(c, m) {
-  var list = dMetric() ? ROUND_MM : ROUND_IN, si = dSI();
-  var h = "<thead><tr><th>Diameter " + dimU() + "</th>" + (si ? "<th>Max L/s</th><th>Max m³/h</th>" : "<th>Max CFM</th>") + "<th>Max TR</th>" +
-    (si ? "<th>Velocity m/s</th><th>Friction Pa/m</th>" : "<th>Velocity fpm</th><th>Friction in/100 ft</th>") + "<th>Limited by</th></tr></thead><tbody>";
+  var list = dMetric() ? ROUND_MM : ROUND_IN;
+  var h = '<thead><tr><th data-t="Diameter ' + dimU() + '">Diameter<br>' + dimSel() + "</th>" + uth("Max flow", "dflow") + uth("Max flow", "dflow2") + uth("Max load", "dload") + uth("Velocity", "dvel") + uth("Friction", "dfric") + "<th>Limited by</th></tr></thead><tbody>";
   list.forEach(function (d0) {
     var d = dMetric() ? d0 : d0 * 25.4, k = roundCap(d, c), cfm = k.q / CFM;
-    h += "<tr><td>Ø " + dim(d) + "</td>" + (si ? '<td class="hi">' + fmt(k.q * 1000, 0) + "</td><td>" + fmt(k.q * 3600, 0) + "</td>" : '<td class="hi">' + fmt(cfm, 0) + "</td>") +
-      "<td>" + fmt(cfm / c.cpt, 1) + "</td>" + (si ? "<td>" + fmt(k.v, 2) + "</td><td>" + fmt(k.g, 2) + "</td>" : "<td>" + fmt(k.v / FPM, 0) + "</td><td>" + fmt(k.g / INWC, 3) + "</td>") +
+    h += "<tr><td>Ø " + dim(d) + '</td><td class="hi">' + uv("dflow", k.q) + "</td><td>" + uv("dflow2", k.q) + "</td><td>" + uv("dload", cfm / c.cpt) + "</td><td>" + uv("dvel", k.v) + "</td><td>" + uv("dfric", k.g) + "</td>" +
       '<td><span class="pill ' + (k.gov === "Friction" ? "f" : "v") + '">' + k.gov + "</span></td></tr>";
   });
   $("d-rtable").innerHTML = h + "</tbody>";
-  $("d-rnote").textContent = m.short + ", air " + fmt(c.rho, 3) + " kg/m³, " + dLimits() + ". TR at " + S.D.cpt + " CFM/TR.";
+  $("d-rnote").textContent = m.short + ", air " + fmt(c.rho, 3) + " kg/m³, " + dLimits() + ". Cooling load at " + S.D.cpt + " CFM/TR.";
 }
 function renderChart(c) {
   var list = dMetric() ? CHART_MM : CHART_IN, u = S.D.chu;
-  var h = "<thead><tr><th>H \\ W</th>" + list.map(function (w) { return "<th>" + w + "</th>"; }).join("") + "</tr></thead><tbody>";
+  var h = "<thead><tr><th data-t=\"H \\ W " + dimU() + "\">H \\ W<br>" + dimSel() + "</th>" + list.map(function (w) { return "<th>" + w + "</th>"; }).join("") + "</tr></thead><tbody>";
   list.forEach(function (h0) {
     var hh = dMetric() ? h0 : h0 * 25.4;
     h += "<tr><td>" + h0 + "</td>";
     list.forEach(function (w0) {
       var w = dMetric() ? w0 : w0 * 25.4;
       if (w < hh - 0.01) { h += '<td class="na"></td>'; return; }
-      var k = rectCap(w, hh, c), cfm = k.q / CFM, val = [cfm, k.q * 1000, k.q * 3600, cfm / c.cpt][u];
+      var k = rectCap(w, hh, c), cfm = k.q / CFM, val = [cfm, k.q * 1000, k.q * 3600, cfm / c.cpt, k.q, cfm / c.cpt * TRKW][u];
       var cls = AR(w, hh) > c.ar + 1e-9 ? "over" : k.gov === "Velocity" ? "v" : "";
-      h += '<td class="' + cls + '" title="' + dim(w) + "×" + dim(hh) + " " + dimU() + ": " + dVel(k.v) + ", " + dFric(k.g) + '">' + fmt(val, u === 3 ? 1 : 0) + "</td>";
+      h += '<td class="' + cls + '" title="' + dim(w) + "×" + dim(hh) + " " + dimU() + ": " + dVel(k.v) + ", " + dFric(k.g) + '">' + fmt(val, [0, 0, 0, 1, 2, 1][u]) + "</td>";
     });
     h += "</tr>";
   });
@@ -1110,7 +1182,7 @@ function renderConv(c, m) {
     out.push(["Aspect ratio", fmt(AR(w, h), 2) + " : 1", AR(w, h) > c.ar + 1e-9 ? "bad" : ""]);
     out.push(["Hydraulic diameter", (dMetric() ? fmt(dh, 0) : fmt(dh / 25.4, 1)) + " " + dimU()]);
     out.push(["Area", fmt(area, 3) + " m² (" + fmt(area / 0.09290304, 2) + " ft²)"]);
-    out.push(["Sheet per metre run", fmt(2 * (w + h) / 1000, 2) + " m²/m"]);
+    out.push(["Sheet area per run", us("dsheet", 2 * (w + h) / 1000)]);
     if (m.gi) out.push(["GI sheet gauge", gauge(Math.max(w, h))]);
     var q = parseQ(s.cvq, s.cvqu, c);
     if (q > 0) {
@@ -1132,7 +1204,7 @@ function renderConv(c, m) {
       o2.push(["Rectangular size", dim(wr) + " × " + dim(h2) + " " + dimU(), "good"]);
       o2.push(["Exact width", (dMetric() ? fmt(hi, 0) : fmt(hi / 25.4, 1)) + " " + dimU()]);
       o2.push(["Aspect ratio", fmt(ar, 2) + " : 1" + (ar > c.ar + 1e-9 ? " (above max " + esc(s.ar) + ")" : ""), ar > c.ar + 1e-9 ? "bad" : ""]);
-      o2.push(["Sheet per metre run", fmt(2 * (wr + h2) / 1000, 2) + " m²/m (round " + fmt(Math.PI * d / 1000, 2) + ")"]);
+      o2.push(["Sheet area per run", us("dsheet", 2 * (wr + h2) / 1000) + " (round " + uv("dsheet", Math.PI * d / 1000) + ")"]);
       if (m.gi) o2.push(["GI sheet gauge", gauge(Math.max(wr, h2))]);
     }
   } else o2.push(["Enter diameter and height", ""]);

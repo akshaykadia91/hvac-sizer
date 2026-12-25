@@ -53,6 +53,10 @@ button:hover{border-color:var(--accent)}
 .btnlink{display:inline-flex;align-items:center;border-radius:9px;border:1px solid var(--line);background:var(--panel);padding:8px 12px;font-weight:600;font-size:14px;color:var(--accent);text-decoration:none}
 .btnlink:hover{border-color:var(--accent)}
 .appnav{display:flex;flex-wrap:wrap;gap:8px}
+.us{margin-top:3px;padding:3px 4px;min-height:30px;border-radius:7px;background:var(--panel);font:600 12.5px/1.2 var(--f-body);color:var(--accent);text-transform:none;letter-spacing:0;cursor:pointer}
+#upanel{flex-basis:100%}
+.ugrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px}
+.ugrid select{width:100%;height:42px}
 .btnlink:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .seg{display:inline-flex;background:var(--chip);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px}
 .seg button{border:0;border-radius:8px;padding:6px 12px;font-size:14px;font-weight:600;background:transparent;color:var(--muted)}
@@ -160,15 +164,21 @@ tbody tr:last-child td{border-bottom:0}
     </div>
     <div class="bar">
       <div class="f">Units<div class="seg" id="sys"><button data-v="si">SI</button><button data-v="ip">IP</button></div></div>
-      <label class="f">Airflow<select id="qu"><option value="cfm">CFM</option><option value="cmh">m³/h</option><option value="ls">L/s</option></select></label>
+      <label class="f">Airflow<select id="qu"><option value="cfm">CFM</option><option value="cmh">m³/h</option><option value="ls">L/s</option><option value="m3s">m³/s</option></select></label>
       <label class="f">Airflow basis<select id="qb"><option value="act">Actual</option><option value="std">Standard air</option></select></label>
-      <label class="f">Capacity<select id="cu"><option value="kw">kW</option><option value="tr">TR</option><option value="btu">Btu/h</option><option value="kcal">kcal/h</option></select></label>
+      <label class="f">Capacity<select id="cu"><option value="kw">kW</option><option value="tr">TR</option><option value="btu">Btu/h</option><option value="mbh">MBH</option><option value="kcal">kcal/h</option></select></label>
       <label class="f"><span>Altitude (<span id="altu">m</span>)</span><input id="alt" type="number" step="10"></label>
       <div class="f">Pressure<span class="press" id="pr"></span></div>
+      <button id="btn-un" aria-expanded="false" aria-controls="upanel">More units</button>
       <button id="btn-ex">Examples</button>
       <button id="btn-man">Manual</button>
       <button id="btn-rep">Report</button>
     </div>
+    <section class="sheet" id="upanel" hidden>
+      <h2>Units for each quantity</h2>
+      <div class="ugrid" id="ugrid"></div>
+      <p class="hint">SI or IP sets them all at once. Then change any one here or in the points table headings, for example °C with gr/lb. Inputs, results, chart and report all follow. A temperature change also sets ΔT (K or °F).</p>
+    </section>
   </header>
 
   <div class="main">
@@ -305,8 +315,9 @@ tbody tr:last-child td{border-bottom:0}
           <p>Set altitude first, because it changes every result. Changing units only changes how values are shown; your points stay the same.</p>
           <div class="tbl"><table><thead><tr><th>Setting</th><th style="text-align:left">Options</th></tr></thead><tbody>
             <tr><td>Units</td><td class="src">SI (°C, g/kg, kJ/kg, m³/kg) or IP (°F, gr/lb, Btu/lb, ft³/lb). IP also sets airflow to CFM.</td></tr>
-            <tr><td>Airflow</td><td class="src">CFM, m³/h, L/s</td></tr>
-            <tr><td>Capacity</td><td class="src">kW, TR, Btu/h, kcal/h</td></tr>
+            <tr><td>Mixed units</td><td class="src">Click <b>More units</b>, or use the selector in any points table heading, to set one quantity on its own: temperature, humidity (g/kg, gr/lb, kg/kg), enthalpy (kJ/kg, Btu/lb, kcal/kg), specific volume, density, moisture flow, water flow, pressure and altitude. Press SI or IP to go back to a full set.</td></tr>
+            <tr><td>Airflow</td><td class="src">CFM, m³/h, L/s, m³/s</td></tr>
+            <tr><td>Capacity</td><td class="src">kW, TR, Btu/h, MBH, kcal/h</td></tr>
             <tr><td>Airflow basis</td><td class="src"><b>Actual</b>: volume at each point's own temperature and moisture. <b>Standard air</b>: dry-air mass flow ÷ 1.2 kg/m³, the basis most catalogues and schedules quote. Standard airflow stays the same through a coil; actual airflow shrinks as air cools.</td></tr>
             <tr><td>Altitude</td><td class="src">m or ft. Barometric pressure updates next to it.</td></tr>
           </tbody></table></div>
@@ -374,7 +385,7 @@ tbody tr:last-child td{border-bottom:0}
           <ul><li>Room SHR = sensible ÷ (sensible + latent).</li><li>The dashed <b>room SHR line</b> runs from the room point through the supply point; where it meets saturation is the coil ADP that can serve this room with no reheat.</li><li>If the supply state would be above saturation, raise the supply temperature or airflow.</li></ul>
           <p>See <button class="linkbtn" data-ex="office">Example 11</button> (office) and <button class="linkbtn" data-ex="dc">Example 16</button> (data hall, SHR 1.0).</p>
           <h4>Chilled and hot water flow</h4>
-          <p>Every cooling coil card shows the chilled water flow, and every heating card the hot water flow, from capacity ÷ (4.186 × ΔT), in L/s and USGPM. Set the water ΔT values at the top of the Processes section (defaults 5.5 K chilled, 11 K hot).</p>
+          <p>Every cooling coil card shows the chilled water flow, and every heating card the hot water flow, from capacity ÷ (4.186 × ΔT), in the water flow unit you choose (L/s, m³/h, USGPM or L/min). Set the water ΔT values at the top of the Processes section (defaults 5.5 K chilled, 11 K hot).</p>
 
           <h3 id="m-load">6. Load between two points</h3>
           <p>Choose an <b>Entering</b> and a <b>Leaving</b> point. The panel shows total, sensible and latent load, SHF, moisture removed, ΔT, Δh, dry-air mass flow and (for cooling) the chilled water flow, using the entering point's airflow. Positive means heat removed. Use it for field checks of installed coils: <button class="linkbtn" data-ex="field">Example 9</button>.</p>
@@ -492,22 +503,36 @@ const pressure=alt=>101325*Math.pow(1-2.25577e-5*alt,5.2559);
 /* ================= units ================= */
 let U={};
 const id_=x=>x;
-function buildU(){const ip=S.sys==='ip';
-  U.T=ip?{to:c=>c*1.8+32,from:f=>(f-32)/1.8,lab:'°F',d:1}:{to:id_,from:id_,lab:'°C',d:1};
-  U.dT=ip?{to:x=>x*1.8,from:x=>x/1.8,lab:'°F',d:1}:{to:id_,from:id_,lab:'K',d:1};
-  U.W=ip?{to:w=>w*7000,from:x=>x/7000,lab:'gr/lb',d:1}:{to:w=>w*1000,from:x=>x/1000,lab:'g/kg',d:2};
-  U.h=ip?{to:h=>h/2.326+7.68,from:x=>(x-7.68)*2.326,lab:'Btu/lb',d:2}:{to:id_,from:id_,lab:'kJ/kg',d:1};
-  U.dh=ip?{to:h=>h/2.326,lab:'Btu/lb',d:2}:{to:id_,lab:'kJ/kg',d:1};
-  U.v=ip?{to:v=>v*16.0185,lab:'ft³/lb',d:2}:{to:id_,lab:'m³/kg',d:3};
-  U.rho=ip?{to:r=>r/16.0185,lab:'lb/ft³',d:4}:{to:id_,lab:'kg/m³',d:3};
-  U.mw=ip?{to:x=>x*2.20462,from:x=>x/2.20462,lab:'lb/h',d:2}:{to:id_,from:id_,lab:'kg/h',d:2};
-  U.alt=ip?{to:m=>m*3.28084,from:f=>f/3.28084,lab:'ft',d:0}:{to:id_,from:id_,lab:'m',d:0};
-  U.P=ip?{to:p=>p/6894.757,lab:'psia',d:3}:{to:p=>p/1000,lab:'kPa',d:3};
-  U.q={cfm:{to:x=>x/1.699011,from:x=>x*1.699011,lab:'CFM',d:0},cmh:{to:id_,from:id_,lab:'m³/h',d:0},ls:{to:x=>x/3.6,from:x=>x*3.6,lab:'L/s',d:0}}[S.qu];
-  U.cap={kw:{to:id_,from:id_,lab:'kW',d:2},tr:{to:x=>x/3.51685,from:x=>x*3.51685,lab:'TR',d:2},btu:{to:x=>x*3412.14,from:x=>x/3412.14,lab:'Btu/h',d:0},kcal:{to:x=>x*859.845,from:x=>x/859.845,lab:'kcal/h',d:0}}[S.cu];
-  U.pct={to:id_,from:id_,lab:'%',d:1}; U.bf={to:id_,from:id_,lab:'',d:2};
+/* Every value is stored in SI; these tables only convert for display and typing.
+   si / ip = which entry the SI and IP buttons select. ch = unit used on the chart axis when the display unit has awkward steps. */
+const lin=(k,lab,d,x)=>Object.assign({to:v=>v*k,from:v=>v/k,lab,d},x);
+const UTAB={
+  T:{n:'Temperature',si:'c',ip:'f',u:{c:lin(1,'°C',1),f:{to:c=>c*1.8+32,from:f=>(f-32)/1.8,lab:'°F',d:1}}},
+  W:{n:'Abs. humidity',si:'gkg',ip:'grlb',u:{gkg:lin(1000,'g/kg',2,{ax:[5,1,30,3]}),grlb:lin(7000,'gr/lb',1,{ax:[20,5,210,20]}),kgkg:lin(1,'kg/kg',5,{ch:'gkg'})}},
+  h:{n:'Enthalpy',si:'kj',ip:'btu',u:{kj:lin(1,'kJ/kg',1,{ln:[-10,160,10]}),btu:{to:h=>h/2.326+7.68,from:x=>(x-7.68)*2.326,lab:'Btu/lb',d:2,dk:1/2.326,ln:[0,70,5]},kcal:lin(1/4.1868,'kcal/kg',2,{ln:[-2,38,2]})}},
+  v:{n:'Specific volume',si:'m3',ip:'ft3',u:{m3:lin(1,'m³/kg',3,{ln:[0.74,1.02,0.01],lb:[0.76,1.02,0.02],ld:2}),ft3:lin(16.0185,'ft³/lb',2,{ln:[11.5,16.5,0.5],lb:[12,16.5,0.5],ld:1})}},
+  rho:{n:'Density',si:'kg',ip:'lb',u:{kg:lin(1,'kg/m³',3),lb:lin(1/16.0185,'lb/ft³',4)}},
+  mw:{n:'Moisture / mass flow',si:'kgh',ip:'lbh',u:{kgh:lin(1,'kg/h',2),lbh:lin(2.20462,'lb/h',2),gs:lin(1/3.6,'g/s',2),kgs:lin(1/3600,'kg/s',4)}},
+  wf:{n:'Water flow',si:'ls',ip:'gpm',u:{ls:lin(1,'L/s',2),m3h:lin(3.6,'m³/h',2),gpm:lin(15.8503,'USGPM',1),lpm:lin(60,'L/min',1)}},
+  P:{n:'Pressure',si:'kpa',ip:'psi',u:{kpa:lin(1/1000,'kPa',3),psi:lin(1/6894.757,'psia',3),mbar:lin(1/100,'mbar',1),mmhg:lin(1/133.322,'mmHg',1),inhg:lin(1/3386.39,'inHg',2)}},
+  alt:{n:'Altitude',si:'m',ip:'ft',u:{m:lin(1,'m',0),ft:lin(3.28084,'ft',0)}}
+};
+const QTAB={cfm:lin(1/1.699011,'CFM',0),cmh:lin(1,'m³/h',0),ls:lin(1/3.6,'L/s',0),m3s:lin(1/3600,'m³/s',3)};
+const CTAB={kw:lin(1,'kW',2),tr:lin(1/3.51685,'TR',2),btu:lin(3412.14,'Btu/h',0),mbh:lin(3.41214,'MBH',2),kcal:lin(859.845,'kcal/h',0)};
+const unKey=k=>{const t=UTAB[k],o=S.un&&S.un[k];return o&&t.u[o]?o:t[S.sys==='ip'?'ip':'si'];};
+const unMixed=()=>Object.keys(UTAB).some(k=>unKey(k)!==UTAB[k][S.sys]);
+function buildU(){
+  for(const k in UTAB)U[k]=UTAB[k].u[unKey(k)];
+  U.dT=U.T.lab==='°F'?lin(1.8,'°F',1):lin(1,'K',1);
+  U.dh=lin(U.h.dk||U.h.to(1),U.h.lab,U.h.lab==='kJ/kg'?1:2);
+  U.Wc=U.W.ch?UTAB.W.u[U.W.ch]:U.W;
+  U.q=QTAB[S.qu]||QTAB.cfm; U.cap=CTAB[S.cu]||CTAB.kw;
+  U.pct=lin(1,'%',1); U.bf=lin(1,'',2);
   if(S.qb==='std')U.q=Object.assign({},U.q,{lab:U.q.lab+' std'});
 }
+/* a unit selector: k is a key of UTAB, or q (airflow) or cap (capacity) */
+function usel(k,label,cls){const tab=k==='q'?QTAB:k==='cap'?CTAB:UTAB[k].u,cur=k==='q'?S.qu:k==='cap'?S.cu:unKey(k),std=k==='q'&&S.qb==='std'?' std':'';
+  return `<select class="${cls||'us'}" data-un="${k}" aria-label="${label} unit">${Object.keys(tab).map(o=>`<option value="${o}"${o===cur?' selected':''}>${tab[o].lab}${std}</option>`).join('')}</select>`;}
 const PROPS={db:'Dry bulb',wb:'Wet bulb',dp:'Dew point',rh:'Rel. humidity',w:'Abs. humidity',h:'Enthalpy'};
 const propU=k=>k==='rh'?U.pct:k==='w'?U.W:k==='h'?U.h:U.T;
 const fmt=(x,d)=>{if(!isFinite(x))return '—';const r=(+x).toFixed(d);return /^-0\.?0*$/.test(r)?r.slice(1):r;};
@@ -644,7 +669,7 @@ function runProc(pr,P){
 const COLORS=['#d1495b','#2e86ab','#e09f3e','#3a8c5c','#8a63b8','#c46a2a','#5a7d9a','#b04f86'];
 let uid=1;
 let S;
-function blank(){return {v:2,sys:'si',qu:'cfm',cu:'kw',qb:'act',cwdt:5.5,hwdt:11,alt:0,dtype:'psy',layers:{rh:true,wb:true,h:true,v:false,g:true,cz:false},
+function blank(){return {v:2,sys:'si',qu:'cfm',cu:'kw',qb:'act',un:{},cwdt:5.5,hwdt:11,alt:0,dtype:'psy',layers:{rh:true,wb:true,h:true,v:false,g:true,cz:false},
   points:[],procs:[],sel:null,psel:null,draft:null,load:{a:null,b:null}};}
 function addInput(name,def,q){const p={id:uid++,name,def,q};S.points.push(p);return p;}
 function addProc(pr,name){pr.id=uid++;const out={id:uid++,name,proc:pr.id};pr.out=out.id;S.procs.push(pr);S.points.push(out);return pr;}
@@ -691,7 +716,10 @@ function setV(el,v){if(notFocused(el))el.value=v;}
 
 function renderAll(){
   buildU();compute();const P=Pa();
-  document.querySelectorAll('#sys button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.sys));
+  const mixed=unMixed();
+  document.querySelectorAll('#sys button').forEach(b=>b.setAttribute('aria-pressed',!mixed&&b.dataset.v===S.sys));
+  $('ugrid').innerHTML=Object.keys(UTAB).map(k=>`<label class="f">${UTAB[k].n}${usel(k,UTAB[k].n,'ug')}</label>`).join('');
+  $('btn-un').textContent=mixed?'More units (mixed)':'More units';
   document.querySelectorAll('#dtype button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===S.dtype));
   $('qu').value=S.qu;$('cu').value=S.cu;$('qb').value=S.qb||'act';
   document.querySelectorAll('.dtlab').forEach(e=>e.textContent=U.dT.lab);setV($('cwdt'),fmt(U.dT.to(S.cwdt),1));setV($('hwdt'),fmt(U.dT.to(S.hwdt),1));
@@ -720,12 +748,12 @@ function renderPointEditor(){
     opts($('e-a'),plist,'db');opts($('e-b'),plist,'rh');
     $('e-avl').textContent='Value ('+U.T.lab+')';$('e-bvl').textContent='Value (%)';
     $('e-av').value=s?fmt(U.T.to(s.db),U.T.d):'';$('e-bv').value=s?fmt(s.rh,1):'';
-    $('e-q').value=fmt(U.q.to(dispQ(p._q,p._s)),0);
+    $('e-q').value=fmt(U.q.to(dispQ(p._q,p._s)),U.q.d);
   }else{
     opts($('e-a'),plist,p.def.a);opts($('e-b'),plist,p.def.b);
     $('e-avl').textContent='Value ('+propU(p.def.a).lab+')';$('e-bvl').textContent='Value ('+propU(p.def.b).lab+')';
     setV($('e-av'),inVal(propU(p.def.a),p.def.av));setV($('e-bv'),inVal(propU(p.def.b),p.def.bv));
-    setV($('e-q'),p._s?fmt(U.q.to(dispQ(p._q,p._s)),0):fmt(U.q.to(p.basis==='std'?p.qin:p.q),0));
+    setV($('e-q'),p._s?fmt(U.q.to(dispQ(p._q,p._s)),U.q.d):fmt(U.q.to(p.basis==='std'?p.qin:p.q),U.q.d));
   }
   $('e-err').hidden=!p._err;$('e-err').textContent=p._err||'';
 }
@@ -757,10 +785,10 @@ function renderProcEditor(){
   $('pe-err').hidden=!err;$('pe-err').textContent=err;
 }
 function cols(){return [['DB',U.T.lab],['WB',U.T.lab],['DP',U.T.lab],['RH','%'],['W',U.W.lab],['h',U.h.lab],['v',U.v.lab],['Density',U.rho.lab],['Airflow',U.q.lab]];}
-function rowVals(s,q){return [fu(U.T,s.db),fu(U.T,s.wb),fu(U.T,s.dp),fmt(s.rh,1),fu(U.W,s.W),fu(U.h,s.h),fu(U.v,s.v),fu(U.rho,s.rho),fmt(U.q.to(dispQ(q,s)),0)];}
+function rowVals(s,q){return [fu(U.T,s.db),fu(U.T,s.wb),fu(U.T,s.dp),fmt(s.rh,1),fu(U.W,s.W),fu(U.h,s.h),fu(U.v,s.v),fu(U.rho,s.rho),fmt(U.q.to(dispQ(q,s)),U.q.d)];}
 function srcLabel(p){if(!p.proc)return 'Input: '+PROPS[p.def.a]+' + '+PROPS[p.def.b];const pr=procById(p.proc);return pr?TNAME[pr.type]:'';}
 function renderTable(){
-  $('th').innerHTML='<tr><th>Point</th>'+cols().map(([a,b])=>`<th>${a}<br><small>${b}</small></th>`).join('')+'<th style="text-align:left">Defined by</th></tr>';
+  $('th').innerHTML='<tr><th>Point</th>'+cols().map(([a,b],i)=>{const k=['T','T','T','','W','h','v','rho','q'][i];return `<th>${a}<br>${k?usel(k,a):`<small>${b}</small>`}</th>`;}).join('')+'<th style="text-align:left">Defined by</th></tr>';
   $('tb').innerHTML=S.points.map(p=>{const c=p._err?`<td colspan="9" class="err" style="text-align:left;white-space:normal">${esc(p._err)}</td>`:rowVals(p._s,p._q).map(v=>`<td>${v}</td>`).join('');
     return `<tr data-id="${p.id}" class="${p.id===S.sel?'sel':''}"><td><span class="dot" style="background:${colorOf(p)}"></span>${esc(p.name)}</td>${c}<td class="src">${esc(srcLabel(p))}</td></tr>`;}).join('');
 }
@@ -768,7 +796,7 @@ function kv(l,v,u,cls){return `<div class="${cls||''}"><b>${l}</b><span>${v}</sp
 function procFacts(pr){
   const o=byId(pr.out),r=o&&o._r,A=byId(pr.src);if(!r)return null;const f=[];const s1=A._s,s=r.s;
   const capPair=(l,x,big)=>f.push([l,fu(U.cap,Math.abs(x)),U.cap.lab,big]);
-  const wflow=(l,kw,dt)=>{const ls=Math.abs(kw)/(4.186*dt);f.push([l+' at '+fmt(U.dT.to(dt),1)+' '+U.dT.lab+' ΔT',S.sys==='ip'?fmt(ls*15.8503,1):fmt(ls,2),S.sys==='ip'?'USGPM':'L/s · '+fmt(ls*15.8503,1)+' USGPM']);};
+  const wflow=(l,kw,dt)=>{const ls=Math.abs(kw)/(4.186*dt);f.push([l+' at '+fmt(U.dT.to(dt),1)+' '+U.dT.lab+' ΔT',fu(U.wf,ls),U.wf.lab]);};
   switch(pr.type){
     case 'heat':capPair('Heating capacity',r.tot,1);f.push(['Temperature rise',fmt(U.dT.to(s.db-s1.db),1),U.dT.lab]);f.push(['Leaving DB',fu(U.T,s.db),U.T.lab]);f.push(['Leaving RH',fmt(s.rh,1),'%']);wflow('Hot water',r.tot,S.hwdt);break;
     case 'cool':capPair('Total cooling capacity',-r.tot,1);capPair('Sensible',-r.sens);capPair('Latent',-r.lat);
@@ -778,15 +806,15 @@ function procFacts(pr){
       f.push(['Leaving DB / WB',fu(U.T,s.db)+' / '+fu(U.T,s.wb),U.T.lab]);f.push(['Leaving RH',fmt(s.rh,1),'%']);break;
     case 'steam':f.push(['Steam amount',fu(U.mw,r.water),U.mw.lab,1]);capPair('Humidifier load',r.tot);f.push(['Leaving DB',fu(U.T,s.db),U.T.lab]);f.push(['Leaving RH',fmt(s.rh,1),'%']);f.push(['Leaving W',fu(U.W,s.W),U.W.lab]);break;
     case 'water':f.push(['Water evaporated',fu(U.mw,r.water),U.mw.lab,1]);f.push(['Saturation efficiency',fmt(r.eff,1),'%']);f.push(['Leaving DB',fu(U.T,s.db),U.T.lab]);f.push(['Leaving RH',fmt(s.rh,1),'%']);f.push(['Temperature drop',fmt(U.dT.to(s1.db-s.db),1),U.dT.lab]);break;
-    case 'mix':{const B=byId(pr.src2);f.push(['Mixed airflow',fmt(U.q.to(r.q),0),U.q.lab,1]);f.push([A.name+' share',fmt(r.fa*100,1),'% mass']);f.push([(B?B.name:'B')+' share',fmt((1-r.fa)*100,1),'% mass']);
+    case 'mix':{const B=byId(pr.src2);f.push(['Mixed airflow',fmt(U.q.to(r.q),U.q.d),U.q.lab,1]);f.push([A.name+' share',fmt(r.fa*100,1),'% mass']);f.push([(B?B.name:'B')+' share',fmt((1-r.fa)*100,1),'% mass']);
       f.push(['Mixed DB / WB',fu(U.T,s.db)+' / '+fu(U.T,s.wb),U.T.lab]);f.push(['Mixed RH',fmt(s.rh,1),'%']);
-      if(pr.mode==='pct'){f.push([A.name+' airflow',fmt(U.q.to(dispQ(r.ma*3600*s1.v,s1)),0),U.q.lab]);if(B&&B._s)f.push([B.name+' airflow',fmt(U.q.to(dispQ(r.mb*3600*B._s.v,B._s)),0),U.q.lab]);}break;}
+      if(pr.mode==='pct'){f.push([A.name+' airflow',fmt(U.q.to(dispQ(r.ma*3600*s1.v,s1)),U.q.d),U.q.lab]);if(B&&B._s)f.push([B.name+' airflow',fmt(U.q.to(dispQ(r.mb*3600*B._s.v,B._s)),U.q.d),U.q.lab]);}break;}
     case 'hr':{capPair(r.tot<0?'Energy recovered (cooling)':'Energy recovered (heating)',r.tot,1);capPair('Sensible',r.sens);capPair('Latent',r.lat);
       if(S.cu!=='tr')f.push(['Recovered in TR',fmt(Math.abs(r.tot)/3.51685,2),'TR']);
       f.push(['Supply leaving DB / WB',fu(U.T,s.db)+' / '+fu(U.T,s.wb),U.T.lab]);f.push(['Supply leaving RH',fmt(s.rh,1),'%']);
       f.push(['Exhaust leaving DB',fu(U.T,r.ex.db),U.T.lab]);f.push(['Exhaust leaving RH',fmt(r.ex.rh,1),'%']);
       f.push(['Exhaust / supply mass',fmt(r.ratio,2),'']);if(r.cond)f.push(['Note','Condenses','on supply side']);break;}
-    case 'room':{f.push(['Required supply airflow',fmt(U.q.to(dispQ(r.q,s)),0),U.q.lab,1]);
+    case 'room':{f.push(['Required supply airflow',fmt(U.q.to(dispQ(r.q,s)),U.q.d),U.q.lab,1]);
       f.push(['Supply DB / WB',fu(U.T,s.db)+' / '+fu(U.T,s.wb),U.T.lab]);f.push(['Supply RH',fmt(s.rh,1),'%']);f.push(['Supply W',fu(U.W,s.W),U.W.lab]);
       f.push(['Room SHR',fmt(r.rshr,2),'']);f.push(['Room − supply ΔT',fmt(U.dT.to(s1.db-s.db),1),U.dT.lab]);
       capPair('Room total load',r.Qs+r.Ql);
@@ -818,11 +846,11 @@ function renderLoad(){
   const l=S.points.map(p=>[p.id,p.name]);opts($('l-a'),l,S.load.a);opts($('l-b'),l,S.load.b);S.load.a=+$('l-a').value;S.load.b=+$('l-b').value;
   const r=loadCalc();
   if(r.err){$('l-res').innerHTML=`<div class="err" style="background:none">${r.err}</div>`;$('l-q').textContent='';return;}
-  $('l-q').textContent='Uses the entering airflow of '+fmt(U.q.to(dispQ(r.a._q,r.A)),0)+' '+U.q.lab+'. Positive = heat removed.';
+  $('l-q').textContent='Uses the entering airflow of '+fmt(U.q.to(dispQ(r.a._q,r.A)),U.q.d)+' '+U.q.lab+'. Positive = heat removed.';
   $('l-res').innerHTML=kv(r.tot>=0?'Total cooling':'Total heating',fu(U.cap,Math.abs(r.tot)),U.cap.lab+(S.cu!=='tr'&&r.tot>=0?' · '+fmt(Math.abs(r.tot)/3.51685,2)+' TR':''),'big')+
     kv('Sensible',fu(U.cap,r.sen),U.cap.lab)+kv('Latent',fu(U.cap,r.lat),U.cap.lab)+kv('Sensible heat factor',fmt(shf(r.sen,r.tot),2),'')+
-    kv(r.mw>=0?'Moisture removed':'Moisture added',fu(U.mw,Math.abs(r.mw)),U.mw.lab)+kv('ΔT',fmt(U.dT.to(r.A.db-r.B.db),1),U.dT.lab)+kv('Δh',fmt(U.dh.to(r.A.h-r.B.h),2),U.dh.lab)+kv('Dry-air mass flow',fmt(U.mw.to(r.m*3600),0),U.mw.lab)+
-    (r.tot>0?kv('Chilled water at '+fmt(U.dT.to(S.cwdt),1)+' '+U.dT.lab+' ΔT',S.sys==='ip'?fmt(r.tot/(4.186*S.cwdt)*15.8503,1):fmt(r.tot/(4.186*S.cwdt),2),S.sys==='ip'?'USGPM':'L/s'):'');
+    kv(r.mw>=0?'Moisture removed':'Moisture added',fu(U.mw,Math.abs(r.mw)),U.mw.lab)+kv('ΔT',fmt(U.dT.to(r.A.db-r.B.db),1),U.dT.lab)+kv('Δh',fmt(U.dh.to(r.A.h-r.B.h),2),U.dh.lab)+kv('Dry-air mass flow',fmt(U.mw.to(r.m*3600),U.mw.d>2?3:U.mw.lab==='g/s'?1:0),U.mw.lab)+
+    (r.tot>0?kv('Chilled water at '+fmt(U.dT.to(S.cwdt),1)+' '+U.dT.lab+' ΔT',fu(U.wf,r.tot/(4.186*S.cwdt)),U.wf.lab):'');
 }
 function showReadout(s,above){
   const ro=$('ro');
@@ -837,7 +865,7 @@ function showReadout(s,above){
 function report(){
   const P=Pa(),pad=(s,n,l)=>{s=String(s);return l?s.padEnd(n):s.padStart(n);};
   const L=[];L.push('PSYCHROMETRIC REPORT');L.push('='.repeat(20));
-  L.push(`Altitude: ${fu(U.alt,S.alt)} ${U.alt.lab}    Barometric pressure: ${fu(U.P,P)} ${U.P.lab}    Units: ${S.sys.toUpperCase()}    Airflow: ${S.qb==='std'?'standard air (1.2 kg/m³)':'actual'}`);L.push('');
+  L.push(`Altitude: ${fu(U.alt,S.alt)} ${U.alt.lab}    Barometric pressure: ${fu(U.P,P)} ${U.P.lab}    Units: ${unMixed()?'mixed (see column headings)':S.sys.toUpperCase()}    Airflow: ${S.qb==='std'?'standard air (1.2 kg/m³)':'actual'}`);L.push('');
   L.push('PSYCHROMETRIC POINTS');
   const c=cols(),nw=Math.max(14,...S.points.map(p=>p.name.length))+2;
   L.push(pad('Point',nw,1)+c.map(([a])=>pad(a,10)).join(''));
@@ -859,8 +887,13 @@ function csv(){
 }
 
 /* ================= events ================= */
-$('sys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sys=b.dataset.v;
+$('sys').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.sys=b.dataset.v;S.un={};
   if(S.sys==='ip'&&S.qu!=='cfm'){S.qu='cfm';} renderAll();});
+document.addEventListener('change',e=>{const el=e.target.closest('select[data-un]');if(!el)return;
+  const k=el.dataset.un,box=el.closest('#th,#ugrid'),n=[...box.querySelectorAll('select[data-un]')].indexOf(el);
+  if(k==='q')S.qu=el.value;else if(k==='cap')S.cu=el.value;else S.un=Object.assign({},S.un,{[k]:el.value});
+  renderAll();const again=box.querySelectorAll('select[data-un]')[n];if(again)again.focus();});
+$('btn-un').addEventListener('click',()=>{const o=$('upanel').hidden;$('upanel').hidden=!o;$('btn-un').setAttribute('aria-expanded',o);});
 $('dtype').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.dtype=b.dataset.v;renderAll();});
 $('qu').addEventListener('change',e=>{S.qu=e.target.value;renderAll();});
 $('cu').addEventListener('change',e=>{S.cu=e.target.value;renderAll();});
@@ -1034,20 +1067,20 @@ function draw(){
   const box=$('cbox').getBoundingClientRect(),w=box.width,h=box.height,dpr=window.devicePixelRatio||1;
   if(w<10)return;
   cv.width=w*dpr;cv.height=h*dpr;cv.style.height=h+'px';ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
-  const P=Pa(),ip=S.sys==='ip',mol=S.dtype==='mol';
+  const P=Pa(),ip=U.T.lab==='°F',Wu=U.Wc,[wStep,wMinor,wBase,wPad]=Wu.ax,mol=S.dtype==='mol';
   const C={ink:css('--ink'),muted:css('--muted'),grid:css('--grid'),line:css('--line'),acc:css('--accent'),sat:css('--sat'),wb:css('--wb'),en:css('--enth'),vol:css('--vol'),bg:css('--panel')};
   const valid=S.points.filter(p=>p._s);
   const narrow=w<560;
   // ranges in display units
-  const tStep=ip?10:5,tMinor=ip?2:1,wStep=ip?20:5,wMinor=ip?5:1;
-  let Tmin=ip?10:-10,Tmax=ip?120:50,Wmax=ip?210:30;
+  const tStep=ip?10:5,tMinor=ip?2:1;
+  let Tmin=ip?10:-10,Tmax=ip?120:50,Wmax=wBase;
   valid.forEach(p=>{Tmax=Math.max(Tmax,Math.ceil((U.T.to(p._s.db)+(ip?5:3))/tStep)*tStep);Tmin=Math.min(Tmin,Math.floor((U.T.to(p._s.db)-(ip?5:3))/tStep)*tStep);
-    Wmax=Math.max(Wmax,Math.ceil((U.W.to(p._s.W)+(ip?20:3))/wStep)*wStep);});
-  const tmin=U.T.from(Tmin),tmax=U.T.from(Tmax),wmax=U.W.from(Wmax);
+    Wmax=Math.max(Wmax,Math.ceil((Wu.to(p._s.W)+wPad)/wStep)*wStep);});
+  const tmin=U.T.from(Tmin),tmax=U.T.from(Tmax),wmax=Wu.from(Wmax);
   const xr=mol?[0,Wmax]:[Tmin,Tmax],yr=mol?[Tmin,Tmax]:[0,Wmax];
   const L=mol?(narrow?32:40):(narrow?10:14),R=mol?(narrow?12:16):(narrow?36:46),T=14,B=narrow?32:38;
   const px=x=>L+(x-xr[0])/(xr[1]-xr[0])*(w-L-R),py=y=>h-B-(y-yr[0])/(yr[1]-yr[0])*(h-T-B);
-  const cd=(t,W)=>mol?[U.W.to(W),U.T.to(t*(1+KM*W))]:[U.T.to(t),U.W.to(W)];
+  const cd=(t,W)=>mol?[Wu.to(W),U.T.to(t*(1+KM*W))]:[U.T.to(t),Wu.to(W)];
   const Pt=(t,W)=>{const [x,y]=cd(t,W);return [px(x),py(y)];};
   G={mol,L,R,T,B,w,h,xr,yr,P};
   const inFrame=([x,y],m)=>x>=L+m&&x<=w-R-m&&y>=T+m&&y<=h-B-m;
@@ -1063,11 +1096,11 @@ function draw(){
   ctx.lineWidth=1;
   if(S.layers.g){ctx.strokeStyle=C.grid;
     for(let Td=Math.ceil(Tmin/tMinor)*tMinor;Td<=Tmax;Td+=tMinor){const t=U.T.from(Td);ctx.globalAlpha=Td%tStep?0.5:1;poly(1,f=>[t,f*wmax]);}
-    for(let Wd=wMinor;Wd<=Wmax;Wd+=wMinor){const W=U.W.from(Wd);ctx.globalAlpha=Wd%wStep?0.5:1;poly(1,f=>[tmin+(tmax*1.2+20-tmin)*f,W]);}
+    for(let Wd=wMinor;Wd<=Wmax;Wd+=wMinor){const W=Wu.from(Wd);ctx.globalAlpha=Wd%wStep?0.5:1;poly(1,f=>[tmin+(tmax*1.2+20-tmin)*f,W]);}
     ctx.globalAlpha=1;}
-  if(S.layers.v){ctx.strokeStyle=C.vol;ctx.globalAlpha=.7;const vs=ip?[11.5,16.5,0.5]:[0.74,1.02,0.01];
-    for(let vd=vs[0];vd<=vs[1]+1e-9;vd+=vs[2]){const v=ip?vd/16.0185:vd;const tv=v*P/287.042-273.15;poly(10,f=>{const t=tmin+(tv-tmin)*f;return [t,Math.max(0,(v*P/(287.042*(t+273.15))-1)/1.607858)];});}}
-  if(S.layers.h){ctx.strokeStyle=C.en;ctx.globalAlpha=.55;ctx.setLineDash([4,3]);const hs=ip?[0,70,5]:[-10,160,10];
+  if(S.layers.v){ctx.strokeStyle=C.vol;ctx.globalAlpha=.7;const vs=U.v.ln;
+    for(let vd=vs[0];vd<=vs[1]+1e-9;vd+=vs[2]){const v=U.v.from(vd);const tv=v*P/287.042-273.15;poly(10,f=>{const t=tmin+(tv-tmin)*f;return [t,Math.max(0,(v*P/(287.042*(t+273.15))-1)/1.607858)];});}}
+  if(S.layers.h){ctx.strokeStyle=C.en;ctx.globalAlpha=.55;ctx.setLineDash([4,3]);const hs=U.h.ln;
     for(let hd=hs[0];hd<=hs[1];hd+=hs[2]){const hh=U.h.from(hd);const te=hh/1.006;poly(8,f=>{const t=tmin+(te-tmin)*f;return [t,Math.max(0,(hh-1.006*t)/(2501+1.86*t))];});}ctx.setLineDash([]);}
   if(S.layers.wb){ctx.strokeStyle=C.wb;ctx.globalAlpha=.7;const ws=ip?5:5;
     for(let Td=Math.ceil(Tmin/ws)*ws;Td<Tmax;Td+=ws){const tw=U.T.from(Td);const t0=bis(x=>-Wwb(x,tw,P),tw,tw+120);poly(10,f=>{const t=tw+(t0-tw)*f;return [t,Math.max(0,Wwb(t,tw,P))];});}}
@@ -1089,11 +1122,11 @@ function draw(){
     ctx.fillText('Dry bulb '+U.T.lab,(L+w-R)/2,h-B+(narrow?17:20));
     ctx.textAlign='left';ctx.textBaseline='middle';
     for(let Wd=0;Wd<=Wmax;Wd+=wStep)ctx.fillText(Wd,w-R+5,py(Wd));
-    ctx.save();ctx.translate(w-3,(T+h-B)/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('Abs. humidity '+U.W.lab,0,0);ctx.restore();
+    ctx.save();ctx.translate(w-3,(T+h-B)/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='bottom';ctx.fillText('Abs. humidity '+Wu.lab,0,0);ctx.restore();
   }else{
     ctx.textAlign='center';ctx.textBaseline='top';
     for(let Wd=0;Wd<=Wmax;Wd+=wStep)ctx.fillText(Wd,px(Wd),h-B+5);
-    ctx.fillText('Abs. humidity '+U.W.lab,(L+w-R)/2,h-B+(narrow?17:20));
+    ctx.fillText('Abs. humidity '+Wu.lab,(L+w-R)/2,h-B+(narrow?17:20));
     ctx.textAlign='right';ctx.textBaseline='middle';
     for(let Td=Math.ceil(Tmin/tStep)*tStep;Td<=Tmax;Td+=tStep)ctx.fillText(Td,L-5,py(Td));
     ctx.save();ctx.translate(9,(T+h-B)/2);ctx.rotate(-Math.PI/2);ctx.textAlign='center';ctx.textBaseline='top';ctx.fillText('Dry bulb '+U.T.lab,0,-8);ctx.restore();
@@ -1107,10 +1140,10 @@ function draw(){
     for(let t=tmax-(tmax-tmin)*0.02;t>tmin;t-=0.25){const W=Wp(r/100*pws(t),P);const p=Pt(t,W);if(inFrame(p,14)){tag(r+'%',p,C.acc,'center',1);break;}}}}
   const satOff=mol?[7,7,'left']:[-6,-8,'right'];
   if(S.layers.wb){for(let Td=Math.ceil(Tmin/5)*5;Td<Tmax;Td+=(ip||narrow)?10:5){const t=U.T.from(Td);tag(String(Td),off(Pt(t,Ws(t,P)),satOff[0],satOff[1]),C.wb,satOff[2]);}}
-  if(S.layers.h&&!narrow){const hs=ip?[5,70,5]:[0,160,10];for(let hd=hs[0];hd<=hs[1];hd+=hs[2]){const hh=U.h.from(hd);
+  if(S.layers.h&&!narrow){const hs=U.h.ln;for(let hd=hs[0];hd<=hs[1];hd+=hs[2]){const hh=U.h.from(hd);
     const ts=bis(x=>hOf(x,Ws(x,P))-hh,-40,90);if(ts<=tmin)continue;tag(String(hd),off(Pt(ts,Ws(ts,P)),satOff[0]*2.4,satOff[1]*2.2),C.en,satOff[2]);}}
-  if(S.layers.v&&!narrow){const vs=ip?[12,16.5,0.5]:[0.76,1.02,0.02];for(let vd=vs[0];vd<=vs[1]+1e-9;vd+=vs[2]){const v=ip?vd/16.0185:vd;const tv=v*P/287.042-273.15;
-    tag(vd.toFixed(ip?1:2),off(Pt(tv,0),mol?20:0,mol?0:-9),C.vol,'center');}}
+  if(S.layers.v&&!narrow){const vs=U.v.lb;for(let vd=vs[0];vd<=vs[1]+1e-9;vd+=vs[2]){const v=U.v.from(vd);const tv=v*P/287.042-273.15;
+    tag(vd.toFixed(U.v.ld),off(Pt(tv,0),mol?20:0,mol?0:-9),C.vol,'center');}}
   // processes
   const P2=s=>Pt(s.db,s.W);
   const arrow=(a,b,col,dash)=>{const [x1,y1]=a,[x2,y2]=b;ctx.strokeStyle=col;ctx.lineWidth=2;ctx.setLineDash(dash||[]);
@@ -1155,7 +1188,7 @@ function draw(){
 function evtPos(e){if(!G)return null;const r=cv.getBoundingClientRect(),X=e.clientX-r.left,Y=e.clientY-r.top;
   if(X<G.L||X>G.w-G.R||Y<G.T||Y>G.h-G.B)return null;
   const x=G.xr[0]+(X-G.L)/(G.w-G.L-G.R)*(G.xr[1]-G.xr[0]),y=G.yr[0]+(G.h-G.B-Y)/(G.h-G.T-G.B)*(G.yr[1]-G.yr[0]);
-  let t,W;if(G.mol){W=U.W.from(x);t=U.T.from(y)/(1+KM*W);}else{t=U.T.from(x);W=U.W.from(y);}
+  let t,W;if(G.mol){W=U.Wc.from(x);t=U.T.from(y)/(1+KM*W);}else{t=U.T.from(x);W=U.Wc.from(y);}
   if(W<0)return null;return {t,W};}
 cv.addEventListener('pointermove',e=>{const p=evtPos(e);hover=p;
   if(!p){showReadout(null);draw();return;}
